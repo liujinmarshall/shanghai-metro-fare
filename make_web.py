@@ -25,6 +25,7 @@ def read_csv(path):
 
 
 def load_edges(path):
+    """返回 (区段列表, 是否为反推结果)。"""
     rows = read_csv(path)
     edges = []
     for r in rows:
@@ -35,7 +36,7 @@ def load_edges(path):
             lines = [r["line"]]
             a, b, d = r["from"], r["to"], float(r["distance_km"])
         edges.append((a, b, d, lines))
-    return edges
+    return edges, bool(rows) and "反推值" in rows[0]
 
 
 def main():
@@ -49,11 +50,12 @@ def main():
     ap.add_argument("--title", default="上海地铁票价查询")
     ap.add_argument("-o", "--output", default="票价查询.html")
     ap.add_argument("--repo", default="", help="源码仓库网址，显示在页脚")
+    ap.add_argument("--source-label", help="页面顶部对里程数据的说明，默认按输入自动生成")
     args = ap.parse_args()
 
     if not os.path.exists(args.edges):
         sys.exit(f"找不到 {args.edges}。先运行 fit_distances.py，或用 --edges 指定原始 edges.csv")
-    edges = load_edges(args.edges)
+    edges, fitted = load_edges(args.edges)
 
     # 节点：拆分站写作 站名@线路，显示时用站名
     nodes, nidx = [], {}
@@ -101,7 +103,8 @@ def main():
         "line5": args.line5 if args.line5 in lidx else "",
         "extra": extra,
         "hasPred": has_pred,
-        "source": os.path.basename(args.edges),
+        "source": args.source_label or (
+            "里程已用官方票价校准" if fitted else "里程来自维基百科和车站位置估算，尚未用官方票价校准"),
         "built": date.today().isoformat(),
     }
     js = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
@@ -301,7 +304,7 @@ const stationName = n => D.stations[D.nodes[n]];
 
 // ---------- 页面 ----------
 const $ = id => document.getElementById(id);
-$("sub").textContent = `${D.stations.length} 个车站 · 里程数据：${D.source}${D.hasPred ? "（含票价不确定范围）" : "（未反推，仅为初值估算）"} · 生成于 ${D.built}`;
+$("sub").textContent = `${D.stations.length} 个车站 · ${D.source} · 更新于 ${D.built}`;
 
 function setupSuggest(input){
   const box = input.parentElement.querySelector(".sugg"); let items = [], on = -1;

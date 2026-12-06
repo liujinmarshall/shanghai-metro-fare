@@ -1,0 +1,7 @@
+raw/
+out/
+demo/
+big/
+__pycache__/
+*.pyc
+.DS_Store

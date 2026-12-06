@@ -51,6 +51,7 @@ button{font:inherit;border:0;border-radius:10px;padding:10px 16px;cursor:pointer
 .meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 4px;color:var(--muted);font-size:13px}
 .meta b{color:var(--ink)}
 .route{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.route-tip{font-size:12px;color:var(--muted);margin-bottom:4px}
 .seg{display:grid;grid-template-columns:86px 1fr auto;gap:10px;padding:8px 0;align-items:start}
 .seg+.seg{border-top:1px dashed var(--line)}
 .ln{font-size:12px;font-weight:600;padding:3px 8px;border-radius:6px;color:#fff;text-align:center}
@@ -267,7 +268,7 @@ function query(){
       <span>换乘 <b>${Math.max(transfers,0)}</b> 次</span>
       <span>离新票价档位边界 <b>${m.toFixed(2)} km</b></span>
     </div>
-    <div class="route">${segHtml}</div>
+    <div class="route"><div class="route-tip">ⓘ 以下路线仅用于计算计费里程，不代表实际换乘推荐</div>${segHtml}</div>
     ${m < 0.5 && !x[2] ? `<div class="note">⚠ 里程离档位边界不到 0.5 km，票价可能有 1 元出入，建议以官方查询为准。</div>` : ""}
   </div>`;
 }
@@ -280,7 +281,7 @@ function showFrom(a){
     const d5 = r5 ? Math.min(...nodesOf[i].map(n => r5.dist[n])) : Infinity;
     return isFinite(d) ? [s, d, d5 <= d + 1e-6] : null;
   }).filter(Boolean).sort((p, q) => p[1] - q[1]);
-  $("result").innerHTML = `<div class="card from-list"><div style="margin-bottom:8px">从 <b>${D.stations[a]}</b> 出发到全网各站（按最短里程，点击行查看路线）</div>
+  $("result").innerHTML = `<div class="card from-list"><div style="margin-bottom:8px">从 <b>${D.stations[a]}</b> 出发到全网各站（按最短里程，点击行查看计费路线）</div>
     <table><tr><th>终点</th><th>里程 km</th><th>新票价</th><th>旧票价</th><th>差额</th></tr>
     ${rows.map(([s,d,o5]) => { const fn = fareOf(d,NEW_B), fo = fareOf(d,OLD_B) - (o5 ? 1 : 0);
       return `<tr data-s="${s}"><td>${s}</td><td>${d.toFixed(2)}</td><td>${fn}</td><td>${fo}</td><td>+${fn-fo}</td></tr>`; }).join("")}
